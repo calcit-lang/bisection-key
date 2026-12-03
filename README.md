@@ -58,7 +58,7 @@ yarn test:wasm
 原生与 JS 执行完整 test 入口，WASM 只对原 18 个显式导出的探针验证，不承诺每个工具函数都支持 WASM。
 代码生成仍可能将未调用的不支持依赖生成 trapping stub，不将这些提示隐藏或当作完整后端支持。
 WASM 必须使用带该功能的完整 CLI；官方 Linux 标准资产包含 WASM，no-wasm 资产不能用于本项目原测试。
-自行构建时可使用 `cargo install calcit --version 0.57.0 --features wasm --locked`，不删除 WASM 测试绕过缺失功能。
+自行构建时可使用 `cargo install calcit --version 0.58.2 --features wasm --locked`，不删除 WASM 测试绕过缺失功能。
 
 CI 仅运行原测试，没有部署步骤。Actions 使用精确正式 tag，npm 年龄门禁为一小时，无单包例外。
 工作流参考 <https://github.com/calcit-lang/calcit-workflow>。
