@@ -16,12 +16,15 @@
       :defs $ {}
         'bisect $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn bisect (x y)
-            assert "|[bisection] keys are identical!" $ not= x y
-            assert "|[bisection] x > y" $ or (&= y |)
-              < (&compare x y) 0
+            when (&= x y) (raise "|[bisection] keys are identical!")
+            when
+              not $ or (&= y |)
+                &< (&str:compare x y) 0
+              raise "|[bisection] x > y"
             bisect-vec |
               if
-                and (= x min-id) (not= y |)
+                and (&= x min-id)
+                  not $ &= y |
                 , | x
               , y 0
           :examples $ []
@@ -630,6 +633,17 @@
           :schema $ quote $ Fn (Map String T) T
             -> $ Map String T
             :generics T
+        'find-str-index $ %{} 'CodeEntry (:doc |)
+          :code $ quote $ defn find-str-index (xs target idx)
+            if
+              &>= idx $ &list:count xs
+              , None $ if
+                &= (&list:nth xs idx) target
+                Some idx
+                recur xs target $ &+ idx 1
+          :examples $ []
+          :schema $ quote $ Fn (List String) String Number
+            -> $ Option Number
         'get-max-key $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn get-max-key (x)
             let
@@ -672,13 +686,13 @@
           :code $ quote $ defn key-after (dict base-key)
             let
                 keys-set $ keys dict
-                existing-keys $ sort (&set:to-list keys-set) &compare
+                existing-keys $ sort (&set:to-list keys-set) &str:compare
               assert-type existing-keys $ List String
-              assert (&set:includes? keys-set base-key) "|base-key should be existed"
+              when-not (&set:includes? keys-set base-key) (raise "|base-key should be existed")
               let
-                  position $ .unwrap $ index-of existing-keys base-key
+                  position $ .unwrap $ find-str-index existing-keys base-key 0
                 bisect base-key $ if
-                  = position $ dec $ .len existing-keys
+                  &= position $ dec $ .len existing-keys
                   , max-id $ &list:nth existing-keys (inc position)
           :examples $ []
           :schema $ quote $ Fn (Map String T) String (-> String) (:generics T)
@@ -693,13 +707,13 @@
           :code $ quote $ defn key-before (dict base-key)
             let
                 keys-set $ keys dict
-                existing-keys $ sort (&set:to-list keys-set) &compare
+                existing-keys $ sort (&set:to-list keys-set) &str:compare
               assert-type existing-keys $ List String
-              assert (&set:includes? keys-set base-key) "|base-key should be existed"
+              when-not (&set:includes? keys-set base-key) (raise "|base-key should be existed")
               let
-                  position $ .unwrap $ index-of existing-keys base-key
+                  position $ .unwrap $ find-str-index existing-keys base-key 0
                 bisect
-                  if (= 0 position) min-id $ &list:nth existing-keys $ dec position
+                  if (&= 0 position) min-id $ &list:nth existing-keys $ dec position
                   , base-key
           :examples $ []
           :schema $ quote $ Fn (Map String T) String (-> String) (:generics T)
@@ -708,8 +722,8 @@
             let
                 ks $ sort
                   &set:to-list $ keys x
-                  , &compare
-              index-of ks k
+                  , &str:compare
+              find-str-index ks k 0
           :examples $ []
           :schema $ quote $ Fn (Map String T) String
             -> $ Option Number
