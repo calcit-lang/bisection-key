@@ -5,13 +5,13 @@
 
 ## 对使用者的影响
 
-候选 0.0.64 配对正式 Calcit / `@calcit/procs` **0.61.0** 与已发布的 `calcit.std` **0.2.72**；已发布的 **0.0.63** 配对 **0.60.1**，**0.0.62** 配对 **0.60.0**，**0.0.61** 与 **0.0.60** 配对 **0.59.1**（自 `0.0.61` 起移除 `bisect` / `key-before` / `key-after` 中的 `assert` 与泛化 `=` / `index-of` 依赖，支持 WASM Component 编译），需重新安装依赖并生成 JS；**0.0.59** 配对 0.58.2，已发布的 **0.0.58** 配对 0.58.1，已发布的 **0.0.57** 配对 0.58.0，**0.0.56** 配对 0.57.0，**0.0.55** 配对 0.53.0，**0.0.54** 配对 0.52.0，**0.0.53** tag 仍配对 0.46.0，**0.0.52** tag 配对 0.45.1。
+当前源码配对预发布 Calcit / `@calcit/procs` **0.62.0-alpha.4** 与已发布的 `calcit.std` **0.2.72**；匹配该工具链的模块尚未发布。已发布的 **0.0.64** 配对 **0.61.0**，**0.0.63** 配对 **0.60.1**，**0.0.62** 配对 **0.60.0**，**0.0.61** 与 **0.0.60** 配对 **0.59.1**（自 `0.0.61` 起移除 `bisect` / `key-before` / `key-after` 中的 `assert` 与泛化 `=` / `index-of` 依赖，支持 WASM Component 编译），需重新安装依赖并生成 JS；**0.0.59** 配对 0.58.2，已发布的 **0.0.58** 配对 0.58.1，已发布的 **0.0.57** 配对 0.58.0，**0.0.56** 配对 0.57.0，**0.0.55** 配对 0.53.0，**0.0.54** 配对 0.52.0，**0.0.53** tag 仍配对 0.46.0，**0.0.52** tag 配对 0.45.1。
 排序键、base65 字符集、Unicode 标量计数和公开签名保持；已有排序数据无需改写。字符串与 Map 参数由静态签名检查，重复的运行时类型断言已移除，绕过 Calcit 类型检查直接调用生成的 JS 时，错误输入的报错方式可能变化；键顺序及存在性断言保留。WASM 类型谓词探针保留反射警告，`--deny-migration-warnings` 会阻断对这些探针的检查。
 仍使用 0.34.1 的消费者可保留已发布 0.0.42；仍使用 0.32.1 的消费者可保留已发布 0.0.40，0.34.0 的消费者可保留已发布 0.0.41；不混用 CLI 与 JS runtime。
 已发布的 0.0.48 tag 配对 Calcit 0.43.0；请按所选 tag 的依赖配置使用相应工具链。
 
 0.43.0 规范化类型名。现有 String、Number、Option 合同保持，原生、JS 与 WASM 测试覆盖相同的排序和探针行为。
-当前版本使用已发布的 calcit.std 0.2.72，配对 Calcit 0.61.0。
+当前源码使用已发布的 calcit.std 0.2.72，配对 Calcit 0.62.0-alpha.4。
 
 ## 使用
 
@@ -30,7 +30,7 @@ bisection-key.core/bisect |a |b
 
 ## 开发与验证
 
-使用 Node.js 24、Yarn 4.18.0、Calcit 0.58.2。项目只使用 `calcit.cirru`、`deps.cirru`。
+使用 Node.js 24、Yarn 4.18.0、Calcit 0.62.0-alpha.4。项目只使用 `calcit.cirru`、`deps.cirru`。
 `caps` 是独立发行的包管理器；先准备 Rust/Cargo，再安装与 CI 匹配的版本：`cargo install calcit-caps --version 0.1.2 --locked`。CI 由 setup action 安装同版二进制。
 
 ```sh
@@ -58,7 +58,7 @@ yarn test:wasm
 原生与 JS 执行完整 test 入口，WASM 只对原 18 个显式导出的探针验证，不承诺每个工具函数都支持 WASM。
 代码生成仍可能将未调用的不支持依赖生成 trapping stub，不将这些提示隐藏或当作完整后端支持。
 WASM 必须使用带该功能的完整 CLI；官方 Linux 标准资产包含 WASM，no-wasm 资产不能用于本项目原测试。
-自行构建时可使用 `cargo install calcit --version 0.58.2 --features wasm --locked`，不删除 WASM 测试绕过缺失功能。
+自行构建时可使用 `cargo install calcit --version 0.62.0-alpha.4 --features wasm --locked`，不删除 WASM 测试绕过缺失功能。
 
 CI 仅运行原测试，没有部署步骤。Actions 使用精确正式 tag，npm 年龄门禁为一小时，无单包例外。
 工作流参考 <https://github.com/calcit-lang/calcit-workflow>。
