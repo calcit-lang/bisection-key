@@ -124,9 +124,15 @@
           :schema $ quote String
         'char->int-map $ %{} 'CodeEntry (:doc |)
           :code $ quote $ def char->int-map
-            -> (split dictionary |)
-              map-indexed $ fn (idx char) ([] char idx)
-              pairs-map
+            let
+                chars $ split dictionary |
+                init $ {}
+              foldl
+                range $ count chars
+                , init $ fn (acc idx)
+                  match (.get chars idx)
+                    (:some ch) (.assoc acc ch idx)
+                    (:none) acc
           :examples $ []
           :schema $ quote $ Map String Number
         'dictionary $ %{} 'CodeEntry (:doc |)
