@@ -286,7 +286,7 @@
             loop
                 i 0
                 x |a
-              hint-fn $ Fn Number String $ -> Unit
+              fn-type $ Fn Number String $ -> Unit
               let
                   new-id $ bisect x |x
                 println i x
@@ -393,7 +393,7 @@
                     i 0
                     seed 12345
                     ks $ [] mid-id
-                  hint-fn $ Fn Number Number (List String)
+                  fn-type $ Fn Number Number (List String)
                     -> $ List String
                   if (>= i 2000) ks $ let
                       next-seed $ &number:rem
@@ -417,7 +417,7 @@
               loop
                   i 0
                   x mid-id
-                hint-fn $ Fn Number String $ -> String
+                fn-type $ Fn Number String $ -> String
                 let
                     new-id $ bisect x max-id
                   if (<= i 40)
@@ -432,7 +432,7 @@
               loop
                   i 0
                   x max-id
-                hint-fn $ Fn Number String $ -> String
+                fn-type $ Fn Number String $ -> String
                 let
                     new-id $ bisect min-id x
                   if (<= i 40)
@@ -460,13 +460,13 @@
               loop
                   i 0
                   x mid-id
-                hint-fn $ Fn Number String $ -> String
+                fn-type $ Fn Number String $ -> String
                 if (>= i 1000) x $ recur (inc i) (bisect x max-id)
             is $ >= 105 $ &str:count
               loop
                   i 0
                   x mid-id
-                hint-fn $ Fn Number String $ -> String
+                fn-type $ Fn Number String $ -> String
                 if (>= i 1000) x $ recur (inc i) (bisect min-id x)
           :examples $ []
           :schema $ quote $ Fn (-> Unit)
