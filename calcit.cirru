@@ -5,7 +5,7 @@
   :entries $ {}
     :default $ {} (:description |) (:init-fn 'bisection-key.main/main!) (:mode :native) (:reload-fn 'bisection-key.main/reload!) (:target :native)
       :feature-policy $ {}
-      :modules $ [] |calcit.std/
+      :modules $ []
       :type-slots $ {}
     :test $ {} (:description |) (:init-fn 'bisection-key.test/run-tests) (:mode :native) (:reload-fn 'bisection-key.test/run-tests) (:target :native)
       :feature-policy $ {}
@@ -192,8 +192,7 @@
           :schema $ quote $ Fn (-> String)
         'str-nth $ %{} 'CodeEntry (:doc |)
           :code $ quote $ defn str-nth (s idx)
-            .map (nth s idx)
-              fn (ch) (assert-type ch String)
+            if (&< idx 0) None $ &str:nth s idx
           :examples $ []
           :schema $ quote $ Fn String Number
             -> $ Option String
@@ -230,21 +229,25 @@
             loop
                 i 0
                 x mid-id
+                seed 1
               if (< i 1000)
-                if
-                  > (rand None None) 0.5
-                  let
-                      new-id $ bisect x max-id
-                    println |right:
-                      = -1 $ &compare x new-id
-                      , x new-id
-                    recur (inc i) new-id
-                  let
-                      new-id $ bisect min-id x
-                    println "|left: "
-                      = 1 $ &compare x new-id
-                      , x new-id
-                    recur (inc i) new-id
+                let
+                    next-seed $ &number:rem
+                      + (* seed 1103515245) 12345
+                      , 2147483648
+                  if (>= next-seed 1073741824)
+                    let
+                        new-id $ bisect x max-id
+                      println |right:
+                        = -1 $ &compare x new-id
+                        , x new-id
+                      recur (inc i) new-id next-seed
+                    let
+                        new-id $ bisect min-id x
+                      println "|left: "
+                        = 1 $ &compare x new-id
+                        , x new-id
+                      recur (inc i) new-id next-seed
             , &unit
           :examples $ []
           :schema $ quote $ Fn (-> Unit) (:features :io)
@@ -300,7 +303,6 @@
           :require
             bisection-key.core :refer $ bisect min-id max-id mid-id
             bisection-key.test :refer $ run-tests
-            calcit.std.rand :refer $ rand
     'bisection-key.test $ %{} 'FileEntry
       :defs $ {}
         'filter-not-zero-end $ %{} 'CodeEntry (:doc |)
