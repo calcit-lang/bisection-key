@@ -47,11 +47,13 @@ jobs:
     - name: Report static type coverage
       run: |
         set -euo pipefail
-        calcit calcit.cirru --check-only --all-defs
+        calcit calcit.cirru --check-only --all-defs --include-tests
+        calcit calcit.cirru --check-only --ns bisection-key.core --ns bisection-key.util --static-core
+        calcit calcit.cirru --entry default --check-only --static-core
         calcit calcit.cirru --entry test --check-only
         calcit calcit.cirru fix --workflow strict --verify --format json | jq -e '.data.workflow.status == "passed" and .diagnostics == []'
         calcit calcit.cirru --entry test --check-only --ns bisection-key.core --ns bisection-key.util --summary-only --format json
-        calcit calcit.cirru test --require-match
+        calcit calcit.cirru test --backend native,js,wasm --require-match
         calcit calcit.cirru analyze weak-types --only dynamic-method --format json | jq -e '.data.summary.findings == 0'
         calcit calcit.cirru --entry test analyze weak-types --only dynamic-method --format json | jq -e '.data.summary.findings == 0'
         calcit calcit.cirru docs format-md README.md --check
