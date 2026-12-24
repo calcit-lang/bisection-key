@@ -1,6 +1,6 @@
 # Bisection Keys
 
-在线浏览源码：[Calcit Viewer](https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/bisection-key)。
+在线浏览源码：<a href="https://repo.calcit-lang.org/calcit-viewer/?repo=calcit-lang/bisection-key" target="_blank" rel="noopener noreferrer">Calcit Viewer</a>。
 
 排序键生成算法，类似 [fractional indexing](https://observablehq.com/@dgreensp/implementing-fractional-indexing)。
 历史边界参考：[ClojureScript 实现](https://github.com/Cumulo/bisection-key.cljs)；实验性 [Rust 实现](https://github.com/Cumulo/bisection-key.rs)。
