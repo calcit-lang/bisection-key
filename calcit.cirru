@@ -3,9 +3,9 @@
   :about "|Machine-generated snapshot. Do not edit directly — changes will be overwritten. Use `calcit query` to inspect and `calcit edit`/`calcit tree` to modify. Run `calcit docs agents --contract` before mutations; use `--full` for first orientation or changed contract digest. Manual edits must follow format and schema conventions, then run `calcit edit format`."
   :package |bisection-key
   :entries $ {}
-    :default $ {} (:init-fn 'bisection-key.main/main!) (:mode :native) (:reload-fn 'bisection-key.main/reload!) (:target :native)
+    :default $ {} (:init-fn 'bisection-key.main/main!) (:reload-fn 'bisection-key.main/reload!) (:target :native)
       :modules $ []
-    :test $ {} (:init-fn 'bisection-key.test/run-tests) (:mode :native) (:reload-fn 'bisection-key.test/run-tests) (:target :native)
+    :test $ {} (:init-fn 'bisection-key.test/run-tests) (:reload-fn 'bisection-key.test/run-tests) (:target :native)
       :modules $ []
   :files $ {}
     'bisection-key.core $ %{} 'FileEntry
