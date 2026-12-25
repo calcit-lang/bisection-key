@@ -1,9 +1,6 @@
 {
   "version": "0.0.75",
   "packageManager": "yarn@4.18.0",
-  "dependencies": {
-    "@calcit/procs": "0.78.0"
-  },
   "scripts": {
     "test:calcit": "calcit calcit.cirru --entry test",
     "test:js": "calcit calcit.cirru --entry test js && node test.mjs",
