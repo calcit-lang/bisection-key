@@ -10,7 +10,15 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  check:
+    uses: calcit-lang/setup-calcit/.github/workflows/check-module.yml@v1.6.1
+    with:
+      entries: test
+      check-tests: true
+      check-docs: true
+      docs-files: README.md docs/quality-gate.md
+
+  verify-backends:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -34,17 +42,9 @@ jobs:
         deps-file: deps.cirru
 
     - name: Install deps
-      run: caps --strict --ci --locked && yarn install --immutable
+      run: caps --strict --ci --locked && yarn install --immutable && caps verify --toolchain
 
-    - name: Verify Calcit runtime toolchain
-      run: caps verify --toolchain
-
-    - name: Check snapshot formatting
-      run: |
-        calcit calcit.cirru edit format
-        git diff --exit-code --quiet -- calcit.cirru
-
-    - name: Report static type coverage
+    - name: Static-core & zero weak-type debt checks
       run: |
         set -euo pipefail
         calcit calcit.cirru --check-only --all-defs --include-tests
@@ -53,22 +53,11 @@ jobs:
         calcit calcit.cirru --entry test --check-only
         calcit calcit.cirru fix --workflow strict --verify --format json | jq -e '.data.workflow.status == "passed" and .diagnostics == []'
         calcit calcit.cirru --entry test --check-only --ns bisection-key.core --ns bisection-key.util --summary-only --format json
-        calcit calcit.cirru test --backend native,js,wasm --require-match
         calcit calcit.cirru analyze weak-types --only dynamic-method --format json | jq -e '.data.summary.findings == 0'
         calcit calcit.cirru --entry test analyze weak-types --only dynamic-method --format json | jq -e '.data.summary.findings == 0'
-        calcit calcit.cirru docs format-md README.md --check
-        calcit calcit.cirru docs format-md docs/quality-gate.md --check
-        calcit calcit.cirru docs check-md README.md --failures-only
-        calcit calcit.cirru docs check-md docs/quality-gate.md --failures-only
-
-    - name: Enforce zero static type debt
-      run: |
         calcit calcit.cirru analyze weak-types --summary-only --format json | jq -e '.data.summary.hits == 0'
         calcit calcit.cirru analyze weak-types --only coverage --coverage-level none,partial --summary-only --format json | jq -e '.data.summary.definitions == 0'
         calcit calcit.cirru analyze weak-types --only deprecated-call --summary-only --format json | jq -e '.data.summary.calls == 0'
-
-    - name: "test calcit"
-      run: calcit calcit.cirru --entry test
 
     - name: "test js"
       run: calcit calcit.cirru --entry test js && node test.mjs
@@ -77,4 +66,7 @@ jobs:
       run: yarn test:wasm
 
     - name: Replay definition tests on native, JavaScript, and WASM
-      run: calcit calcit.cirru test --entry default --backend native,js,wasm --require-match
+      run: |
+        set -euo pipefail
+        calcit calcit.cirru test --backend native,js,wasm --require-match
+        calcit calcit.cirru test --entry default --backend native,js,wasm --require-match
