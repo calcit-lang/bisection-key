@@ -11,7 +11,7 @@ permissions:
 
 jobs:
   check:
-    uses: calcit-lang/setup-calcit/.github/workflows/check-module.yml@v1.6.1
+    uses: calcit-lang/setup-calcit/.github/workflows/check-module.yml@v1.7.0
     with:
       entries: test
       check-tests: true
@@ -36,9 +36,10 @@ jobs:
         corepack prepare yarn@4.18.0 --activate
 
     - id: calcit
-      uses: calcit-lang/setup-calcit@v1.6.1
+      uses: calcit-lang/setup-calcit@v1.7.0
       with:
         tools: calcit,caps
+        caps-version: "0.3.1"
         deps-file: deps.cirru
 
     - name: Install deps

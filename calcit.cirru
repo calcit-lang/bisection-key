@@ -159,9 +159,11 @@
           :schema $ quote $ Fn (-> Number)
         'probe-simple-map $ %{} 'CodeEntry
           :code $ quote $ defn probe-simple-map ()
-            .unwrap $ get
-              {} (c0 10) (c1 20)
-              , c1
+            .unwrap-or
+              get
+                {} (c0 10) (c1 20)
+                , c1
+              , 0
           :schema $ quote $ Fn (-> Number)
         'probe-str-append $ %{} 'CodeEntry
           :code $ quote $ defn probe-str-append () (str | c0 c32)
@@ -182,7 +184,9 @@
         'str-nth! $ %{} 'CodeEntry
           :doc "|Returns the character at idx, raising when the index is outside the string."
           :code $ quote $ defn str-nth! (s idx)
-            .unwrap $ str-nth s idx
+            match (str-nth s idx)
+              (:some ch) ch
+              (:none) (raise "|String index out of bounds")
           :schema $ quote $ Fn String Number (-> String)
         'trim-right $ %{} 'CodeEntry
           :code $ quote $ defn trim-right (x)
@@ -402,10 +406,10 @@
           :schema $ quote $ Fn (-> Unit)
         'test-get-key $ %{} 'CodeEntry
           :code $ quote $ defn test-get-key () "|get min key"
-            is $ = |a $ .unwrap
+            is $ = (Some |a)
               get-min-key $ {} (|a 1) (|b 2)
             , "|get max key"
-              is $ = |b $ .unwrap
+              is $ = (Some |b)
                 get-max-key $ {} (|a 1) (|b 2)
               , "|get nil"
                 is $ .none? $ get-min-key ({})
@@ -459,14 +463,14 @@
                 v $ {} (|a 1) (|b 2) (|c 3)
               , "|get key at nth"
                 is $ not $ has-nth? v -1
-                is $ = |a $ .unwrap (key-nth v 0)
-                is $ = |b $ .unwrap (key-nth v 1)
-                is $ = |c $ .unwrap (key-nth v 2)
+                is $ = (Some |a) (key-nth v 0)
+                is $ = (Some |b) (key-nth v 1)
+                is $ = (Some |c) (key-nth v 2)
                 is $ .none? $ key-nth v 3
                 , "|get val at nth"
-                  is $ = 1 $ .unwrap (val-nth v 0)
-                  is $ = 2 $ .unwrap (val-nth v 1)
-                  is $ = 3 $ .unwrap (val-nth v 2)
+                  is $ = (Some 1) (val-nth v 0)
+                  is $ = (Some 2) (val-nth v 1)
+                  is $ = (Some 3) (val-nth v 2)
                   is $ .none? $ val-nth v 3
                   , "|treat negative string indexes as out of bounds"
                     is $ .none? $ str-nth |abc -1
@@ -477,9 +481,9 @@
                         , "|set value after nth"
                           is $ = (assoc v |bT 4) (assoc-after-nth v 1 4)
                           , "|find key index a"
-                            is $ = 0 $ .unwrap (key-index-of v |a)
+                            is $ = (Some 0) (key-index-of v |a)
                             , "|find key index c"
-                              is $ = 2 $ .unwrap (key-index-of v |c)
+                              is $ = (Some 2) (key-index-of v |c)
                               , "|find key index missing" $ is $ .none? (key-index-of v |d)
           :schema $ quote $ Fn (-> Unit)
         'test-prepend $ %{} 'CodeEntry
@@ -533,10 +537,9 @@
             :generics T
         'assoc-after-nth $ %{} 'CodeEntry
           :code $ quote $ defn assoc-after-nth (x n v)
-            when-not (has-nth? x n) (raise "|Succeeded map size")
-            let
-                k $ .unwrap $ key-nth x n
-              assoc-after x k v
+            match (key-nth x n)
+              (:some k) (assoc-after x k v)
+              (:none) (raise "|Succeeded map size")
           :schema $ quote $ Fn (Map String T) Number T
             -> $ Map String T
             :generics T
@@ -558,19 +561,17 @@
             :generics T
         'assoc-before-nth $ %{} 'CodeEntry
           :code $ quote $ defn assoc-before-nth (x n v)
-            when-not (has-nth? x n) (raise "|Succeeded map size")
-            let
-                k $ .unwrap $ key-nth x n
-              assoc-before x k v
+            match (key-nth x n)
+              (:some k) (assoc-before x k v)
+              (:none) (raise "|Succeeded map size")
           :schema $ quote $ Fn (Map String T) Number T
             -> $ Map String T
             :generics T
         'assoc-nth $ %{} 'CodeEntry
           :code $ quote $ defn assoc-nth (x n v)
-            when-not (has-nth? x n) (raise "|Succeeded map size")
-            let
-                k $ .unwrap $ key-nth x n
-              assoc x k v
+            match (key-nth x n)
+              (:some k) (assoc x k v)
+              (:none) (raise "|Succeeded map size")
           :schema $ quote $ Fn (Map String T) Number T
             -> $ Map String T
             :generics T
@@ -633,18 +634,18 @@
                 keys-set $ keys dict
                 existing-keys $ sort (&set:to-list keys-set) &str:compare
               assert-type existing-keys $ List String
-              when-not (&set:includes? keys-set base-key) (raise "|base-key should be existed")
-              let
-                  position $ .unwrap $ find-str-index existing-keys base-key 0
-                bisect base-key $ if
-                  &= position $ dec $ .len existing-keys
-                  , max-id $ &list:nth existing-keys (inc position)
+              match (find-str-index existing-keys base-key 0)
+                (:some position)
+                  bisect base-key $ if
+                    &= position $ dec $ .len existing-keys
+                    , max-id $ &list:nth existing-keys (inc position)
+                (:none) (raise "|base-key should be existed")
           :schema $ quote $ Fn (Map String T) String (-> String) (:generics T)
         'key-append $ %{} 'CodeEntry
           :code $ quote $ defn key-append (dict)
-            if (empty? dict) mid-id $ bisect
-              .unwrap $ get-max-key dict
-              , max-id
+            match (get-max-key dict)
+              (:some max-key) (bisect max-key max-id)
+              (:none) mid-id
           :schema $ quote $ Fn (Map String T) (-> String) (:generics T)
         'key-before $ %{} 'CodeEntry
           :code $ quote $ defn key-before (dict base-key)
@@ -652,12 +653,12 @@
                 keys-set $ keys dict
                 existing-keys $ sort (&set:to-list keys-set) &str:compare
               assert-type existing-keys $ List String
-              when-not (&set:includes? keys-set base-key) (raise "|base-key should be existed")
-              let
-                  position $ .unwrap $ find-str-index existing-keys base-key 0
-                bisect
-                  if (&= 0 position) min-id $ &list:nth existing-keys $ dec position
-                  , base-key
+              match (find-str-index existing-keys base-key 0)
+                (:some position)
+                  bisect
+                    if (&= 0 position) min-id $ &list:nth existing-keys $ dec position
+                    , base-key
+                (:none) (raise "|base-key should be existed")
           :schema $ quote $ Fn (Map String T) String (-> String) (:generics T)
         'key-index-of $ %{} 'CodeEntry (:doc "|find index of `k`, returns `nil` if not found")
           :code $ quote $ defn key-index-of (x k)
@@ -689,7 +690,9 @@
             :generics T
         'key-prepend $ %{} 'CodeEntry
           :code $ quote $ defn key-prepend (dict)
-            if (empty? dict) mid-id $ bisect min-id $ .unwrap (get-min-key dict)
+            match (get-min-key dict)
+              (:some min-key) (bisect min-id min-key)
+              (:none) mid-id
           :schema $ quote $ Fn (Map String T) (-> String) (:generics T)
         'val-nth $ %{} 'CodeEntry
           :code $ quote $ defn val-nth (x n)
@@ -721,12 +724,16 @@
           :schema $ quote $ Fn (-> Number)
         'probe-assert-str $ %{} 'CodeEntry
           :code $ quote $ defn probe-assert-str ()
-            and (string? |1) (string? |2)
-          :schema $ quote $ Fn (-> Bool) (:open :reflect)
+            and
+              > (.len |1) 0
+              > (.len |2) 0
+          :schema $ quote $ Fn (-> Bool)
         'probe-assert1 $ %{} 'CodeEntry
           :code $ quote $ defn probe-assert1 ()
-            and (string? |1) (string? |2)
-          :schema $ quote $ Fn (-> Bool) (:open :reflect)
+            and
+              > (.len |1) 0
+              > (.len |2) 0
+          :schema $ quote $ Fn (-> Bool)
         'probe-assert2 $ %{} 'CodeEntry
           :code $ quote $ defn probe-assert2 () (not= |1 |2)
           :schema $ quote $ Fn (-> Bool)
@@ -770,8 +777,8 @@
         'probe-bisect-inner $ %{} 'CodeEntry
           :code $ quote $ defwasm-export probe-bisect-inner ()
             let
-                c-x $ .unwrap $ nth |1 0
-                c-y $ .unwrap $ nth |2 0
+                c-x $ .unwrap-or (nth |1 0) |
+                c-y $ .unwrap-or (nth |2 0) |
                 x $ lookup-i c-x
                 y $ lookup-i c-y
                 delta $ &- y x
@@ -789,7 +796,7 @@
         'probe-bisect-step2 $ %{} 'CodeEntry
           :code $ quote $ defn probe-bisect-step2 ()
             let
-                c-x $ .unwrap $ nth |1 0
+                c-x $ .unwrap-or (nth |1 0) |
                 next $ inc 0
               if
                 &= next $ &str:count |1
@@ -808,7 +815,7 @@
           :schema $ quote $ Fn (-> Number)
         'probe-bisect-vec $ %{} 'CodeEntry
           :code $ quote $ defn probe-bisect-vec ()
-            .unwrap $ nth |abc 0
+            .unwrap-or (nth |abc 0) |
           :schema $ quote $ Fn (-> String)
         'probe-bisect-vec-call $ %{} 'CodeEntry
           :code $ quote $ defn probe-bisect-vec-call () (bisect-vec | |1 |2 0)
@@ -843,8 +850,8 @@
         'probe-delta $ %{} 'CodeEntry
           :code $ quote $ defwasm-export probe-delta ()
             &-
-              lookup-i $ .unwrap $ nth |12 1
-              lookup-i $ .unwrap $ nth |12 0
+              lookup-i $ .unwrap-or (nth |12 1) |
+              lookup-i $ .unwrap-or (nth |12 0) |
           :schema $ quote $ Fn (-> Number)
         'probe-dictionary $ %{} 'CodeEntry
           :code $ quote $ defwasm-export probe-dictionary ()
@@ -889,22 +896,22 @@
           :schema $ quote $ Fn (-> Number)
         'probe-lookup-1 $ %{} 'CodeEntry
           :code $ quote $ defwasm-export probe-lookup-1 ()
-            lookup-i $ .unwrap $ nth |12 1
+            lookup-i $ .unwrap-or (nth |12 1) |
           :schema $ quote $ Fn (-> Number)
         'probe-lookup-c1 $ %{} 'CodeEntry
           :code $ quote $ defn probe-lookup-c1 () (lookup-i c1)
           :schema $ quote $ Fn (-> Number)
         'probe-lookup-fresh $ %{} 'CodeEntry
           :code $ quote $ defwasm-export probe-lookup-fresh ()
-            &str:find-index dictionary $ .unwrap $ nth |1 0
+            &str:find-index dictionary $ .unwrap-or (nth |1 0) |
           :schema $ quote $ Fn (-> Number)
         'probe-lookup-i $ %{} 'CodeEntry
           :code $ quote $ defwasm-export probe-lookup-i ()
-            &str:find-index dictionary $ .unwrap $ nth |12 1
+            &str:find-index dictionary $ .unwrap-or (nth |12 1) |
           :schema $ quote $ Fn (-> Number)
         'probe-lookup-i1 $ %{} 'CodeEntry
           :code $ quote $ defwasm-export probe-lookup-i1 ()
-            lookup-i $ .unwrap $ nth |1 0
+            lookup-i $ .unwrap-or (nth |1 0) |
           :schema $ quote $ Fn (-> Number)
         'probe-mapget $ %{} 'CodeEntry
           :code $ quote $ defn probe-mapget () (&str:find-index dictionary c0)
@@ -928,7 +935,7 @@
           :code $ quote $ defwasm-export probe-nth-literal-0 ()
             if
               &=
-                .unwrap $ nth |+-/ 0
+                .unwrap-or (nth |+-/ 0) |
                 , |+
               , 1 0
           :schema $ quote $ Fn (-> Number)
@@ -936,7 +943,7 @@
           :code $ quote $ defwasm-export probe-nth-literal-1 ()
             if
               &=
-                .unwrap $ nth |+-/ 1
+                .unwrap-or (nth |+-/ 1) |
                 , |-
               , 1 0
           :schema $ quote $ Fn (-> Number)
@@ -953,7 +960,7 @@
         'probe-str-concat $ %{} 'CodeEntry
           :code $ quote $ defn probe-str-concat ()
             let
-                c-x $ .unwrap $ nth |1 0
+                c-x $ .unwrap-or (nth |1 0) |
               str | c-x c32
           :schema $ quote $ Fn (-> String)
         'probe-str-count $ %{} 'CodeEntry
@@ -973,8 +980,10 @@
           :schema $ quote $ Fn (-> Number)
         'probe-str-q $ %{} 'CodeEntry
           :code $ quote $ defn probe-str-q ()
-            if (string? |hello) 1 0
-          :schema $ quote $ Fn (-> Number) (:open :reflect)
+            if
+              > (.len |hello) 0
+              , 1 0
+          :schema $ quote $ Fn (-> Number)
         'probe-string-eq $ %{} 'CodeEntry
           :code $ quote $ defn probe-string-eq ()
             if (= |hello |hello) 1 0
@@ -982,9 +991,11 @@
         'probe-stringq2 $ %{} 'CodeEntry
           :code $ quote $ defn probe-stringq2 ()
             if
-              and (string? |1) (string? |2)
+              and
+                > (.len |1) 0
+                > (.len |2) 0
               , 1 0
-          :schema $ quote $ Fn (-> Number) (:open :reflect)
+          :schema $ quote $ Fn (-> Number)
       :ns $ %{} 'NsEntry $ :code
         quote $ ns bisection-key.wasm-probe $ :require
           bisection-key.core :refer $ bisect bisect-vec min-id max-id mid-id c0 c1 c32 c64 trim-right lookup-i peek-tiny? dictionary str-nth
