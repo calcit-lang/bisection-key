@@ -1,5 +1,5 @@
 {
-  "version": "0.0.76",
+  "version": "0.0.77",
   "packageManager": "yarn@4.18.0",
   "scripts": {
     "test:calcit": "calcit calcit.cirru --entry test",
